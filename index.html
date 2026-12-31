@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buildora — Послуги</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F6F4;
+      --card: #F1F0EC;
+      --ink: #1A1A18;
+      --muted: #7A7D72;
+      --line: #DCDCD6;
+      --web-bg: #DCE4D2;
+      --web-accent: #A8BA92;
+      --auto-bg: #E5E5E3;
+      --infra-bg: #E6E1D5;
+      --infra-accent: #A3AB94;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+    .header {
+      position: fixed;
+      z-index: 50;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 38px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(246,246,244,.94);
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 3px;
+    }
+    .brand-mark i { background: var(--ink); }
+    .brand-mark i:first-child { border-radius: 50% 50% 0 50%; }
+    .tabs {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .tab {
+      height: 30px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 13px;
+      font-size: 10px;
+      transition: .2s;
+    }
+    .tab.active { background: var(--ink); color: #fff; }
+    .header-right {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .lang {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 2px;
+      font-size: 10px;
+    }
+    .lang.active { color: var(--ink); font-weight: 700; }
+    .cta {
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      border: 1px solid var(--ink);
+      border-radius: 1px;
+      background: var(--ink);
+      color: #fff;
+      padding: 0 14px;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .cta b { font-size: 18px; font-weight: 400; }
+
+    .deck {
+      position: relative;
+      height: 100svh;
+      perspective: 1800px;
+      touch-action: pan-y;
+    }
+    .card {
+      position: absolute;
+      inset: 76px 38px 58px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .card.active { pointer-events: auto; }
+    .surface {
+      width: 100%;
+      max-width: 1364px;
+      height: 100%;
+      max-height: 760px;
+      margin: auto;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--card);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(26,26,24,.07);
+      will-change: transform;
+    }
+    .card-head {
+      min-height: 118px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 24px;
+      margin: 0 34px;
+      padding: 28px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .kicker .chip {
+      border: 1px solid var(--line);
+      padding: 7px 9px;
+      background: rgba(255,255,255,.5);
+    }
+    .card h1 {
+      margin: 0;
+      max-width: 790px;
+      font-size: clamp(38px, 5vw, 74px);
+      line-height: .96;
+      letter-spacing: -.065em;
+      font-weight: 800;
+    }
+    .card h1 .accent { color: var(--muted); font-weight: 400; }
+    .head-action { display:flex; align-items:center; gap:10px; }
+    .outline-price {
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.5);
+      padding: 0 12px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+    .circle-btn {
+      width: 46px;
+      height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      font-size: 20px;
+      transition: .18s;
+    }
+    .circle-btn:hover { background: var(--ink); color: #fff; transform: translate(2px,-2px); }
+    .card-body {
+      display: grid;
+      grid-template-columns: .82fr 1.18fr;
+      gap: 44px;
+      align-items: center;
+      min-height: 0;
+      padding: 26px 34px;
+    }
+    .card-copy h2 {
+      margin: 0 0 16px;
+      max-width: 380px;
+      font-size: clamp(30px,3vw,48px);
+      line-height: 1;
+      letter-spacing: -.055em;
+    }
+    .card-copy p {
+      max-width: 410px;
+      margin: 0;
+      color: #66695F;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 22px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 0;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+    .visual {
+      height: min(330px, 38vh);
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(26,26,24,.07);
+      overflow: hidden;
+    }
+    .web .visual { background: var(--web-bg); }
+    .automation .visual { background: var(--auto-bg); }
+    .infrastructure .visual { background: var(--infra-bg); }
+    .browser {
+      width: 78%;
+      height: 72%;
+      border: 1px solid rgba(26,26,24,.12);
+      background: #FBFBF9;
+      box-shadow: 0 18px 40px rgba(26,26,24,.08);
+      padding: 10px;
+    }
+    .browser-bar {
+      height: 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items:center;
+      gap: 4px;
+    }
+    .browser-bar i { width:4px;height:4px;border-radius:50%;background:#AAA; }
+    .browser-body {
+      height: calc(100% - 22px);
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 12px;
+      padding-top: 14px;
+    }
+    .browser-copy span { display:block;height:8px;margin-bottom:8px;background:var(--ink); }
+    .browser-copy span:nth-child(1){width:72%}.browser-copy span:nth-child(2){width:92%;background:#C9CCC1}.browser-copy span:nth-child(3){width:58%;background:#C9CCC1}
+    .browser-art { height:78%;align-self:end;background:var(--web-accent); }
+    .chat-ui {
+      width: 74%;
+      height: 78%;
+      border: 1px solid rgba(26,26,24,.12);
+      background: #FBFBF9;
+      box-shadow: 0 18px 40px rgba(26,26,24,.08);
+      padding: 12px;
+    }
+    .chat-head { height:28px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;font-size:8px;font-weight:700; }
+    .chat-head i { width:14px;height:14px;border-radius:50%;background:var(--ink); }
+    .bubble { width:70%;height:28px;margin-top:15px;border-radius:9px 9px 9px 2px;background:#E4E4DF; }
+    .bubble.right { margin-left:auto;border-radius:9px 9px 2px 9px;background:#CECECB; }
+    .servers {
+      width:74%;height:78%;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-items:end;
+    }
+    .servers i {
+      height:68%;display:block;position:relative;border:1px solid rgba(26,26,24,.1);
+      background:#FBFBF9;box-shadow:0 12px 24px rgba(26,26,24,.06);
+    }
+    .servers i:nth-child(2){height:100%}
+    .servers i::after{content:"";position:absolute;left:12px;right:12px;bottom:12px;height:3px;background:var(--infra-accent);box-shadow:0 -9px 0 #D5D5D0,0 -18px 0 #E9E9E5}
+    .card-foot {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 34px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 8px;
+    }
+    .footer {
+      position: fixed;
+      z-index: 50;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 58px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 38px;
+      border-top: 1px solid var(--line);
+      background: rgba(246,246,244,.94);
+      backdrop-filter: blur(14px);
+    }
+    .nav-btn {
+      width: 112px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 10px;
+    }
+    .nav-btn.next { justify-self:end;background:var(--ink);border-color:var(--ink);color:#fff; }
+    .dots { display:flex;gap:7px;align-items:center; }
+    .dot { width:8px;height:8px;border:0;border-radius:50%;background:#C7C8C1;padding:0; }
+    .dot.active { width:34px;border-radius:999px;background:var(--ink); }
+    .drawer {
+      position: fixed;
+      z-index: 80;
+      inset: 0;
+      background: rgba(26,26,24,.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .drawer.open { opacity:1;pointer-events:auto; }
+    .drawer-panel {
+      position:absolute;right:0;top:0;width:min(520px,92vw);height:100%;
+      display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);
+      transform:translateX(100%);transition:transform .35s cubic-bezier(.22,1,.36,1);padding:28px;
+    }
+    .drawer.open .drawer-panel { transform:translateX(0); }
+    .drawer-head { display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:20px;border-bottom:1px solid var(--line); }
+    .drawer-head h3 { margin:8px 0 0;font-size:30px;letter-spacing:-.04em; }
+    .drawer-close { width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:transparent; }
+    .drawer-items { padding:12px 0;overflow-y:auto; }
+    .drawer-item { display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line); }
+    .drawer-item .num,.drawer-item .price { color:var(--muted);font-size:9px; }
+    .drawer-item strong { font-size:13px; }
+    @media (max-width:900px) {
+      .header { grid-template-columns:1fr auto;padding:0 18px; }
+      .tabs { display:none; }
+      .header-right .lang { display:none; }
+      .card { inset:76px 18px 58px; }
+      .card-body { grid-template-columns:1fr;gap:18px;overflow:auto;align-content:center;padding:20px 24px; }
+      .card-head { margin:0 24px;min-height:108px; }
+      .card-foot { margin:0 24px; }
+      .visual { height:260px; }
+    }
+    @media (max-width:640px) {
+      .header { height:68px;padding:0 14px; }
+      .brand { font-size:13px; }
+      .cta { height:40px;gap:10px;padding:0 10px;font-size:10px; }
+      .card { inset:68px 10px 58px; }
+      .surface { max-height:none; }
+      .card-head { grid-template-columns:1fr;align-items:center;margin:0 16px;min-height:148px;padding:18px 0; }
+      .head-action { display:none; }
+      .card h1 { font-size:clamp(36px,10vw,52px); }
+      .card-body { padding:16px;align-content:start;overflow-y:auto;grid-template-columns:1fr; }
+      .card-copy h2 { font-size:30px; }
+      .card-copy p { font-size:13px; }
+      .visual { height:210px;min-height:210px; }
+      .card-foot { margin:0 16px;height:48px; }
+      .card-foot span:last-child { display:none; }
+      .footer { height:58px;padding:0 10px; }
+      .nav-btn { width:90px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="#" id="brand">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+      BUILDORA
+    </a>
+    <nav class="tabs" aria-label="Services">
+      <button class="tab active" data-goto="0">01 WEB</button>
+      <button class="tab" data-goto="1">02 AUTOMATION</button>
+      <button class="tab" data-goto="2">03 INFRASTRUCTURE</button>
+    </nav>
+    <div class="header-right">
+      <button class="lang active" data-lang="uk">UA</button>
+      <button class="lang" data-lang="en">ENG</button>
+      <a class="cta" href="#contact"><span data-i18n="cta">Зв'язатися</span><b>↗</b></a>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+    <section class="card web active" data-card="0">
+      <div class="surface">
+        <div class="card-head">
+          <div>
+            <div class="kicker mono"><span class="chip">01 / DIGITAL PRESENCE</span><span>01 — WEB</span></div>
+            <h1><span data-i18n="web_title">Знайдіть своє</span> <span class="accent" data-i18n="web_accent">рішення.</span></h1>
+          </div>
+          <div class="head-action">
+            <span class="outline-price mono" data-i18n="from">Від $250</span>
+            <button class="circle-btn" data-open="web">↗</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-copy">
+            <h2 data-i18n="web_h2">Сайти й інтернет-магазини</h2>
+            <p data-i18n="web_desc">Від лендінгу до повноцінного магазину з оплатою та доставкою.</p>
+            <button class="card-link" data-open="web" data-i18n="catalog">Переглянути каталог ↗</button>
+          </div>
+          <div class="visual">
+            <div class="browser">
+              <div class="browser-bar"><i></i><i></i><i></i></div>
+              <div class="browser-body"><div class="browser-copy"><span></span><span></span><span></span></div><div class="browser-art"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-foot mono"><span>Картка 01 / 03</span><span>Свайп або скрольте для роздачі →</span></div>
+      </div>
+    </section>
+
+    <section class="card automation" data-card="1">
+      <div class="surface">
+        <div class="card-head">
+          <div>
+            <div class="kicker mono"><span class="chip">02 / ALWAYS ON</span><span>02 — AUTOMATION</span></div>
+            <h1><span data-i18n="auto_title">Автоматизуйте</span> <span class="accent" data-i18n="auto_accent">роботу.</span></h1>
+          </div>
+          <div class="head-action">
+            <span class="outline-price mono" data-i18n="auto_price">Від $200</span>
+            <button class="circle-btn" data-open="automation">↗</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-copy">
+            <h2 data-i18n="auto_h2">Telegram-боти й автоматизація</h2>
+            <p data-i18n="auto_desc">Продажі, бронювання, CRM та AI-підтримка без зайвої рутини.</p>
+            <button class="card-link" data-open="automation" data-i18n="catalog">Переглянути каталог ↗</button>
+          </div>
+          <div class="visual">
+            <div class="chat-ui">
+              <div class="chat-head"><i></i> BUILDORA BOT</div>
+              <div class="bubble"></div><div class="bubble right"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-foot mono"><span>Картка 02 / 03</span><span>Свайп для наступної картки →</span></div>
+      </div>
+    </section>
+
+    <section class="card infrastructure" data-card="2">
+      <div class="surface">
+        <div class="card-head">
+          <div>
+            <div class="kicker mono"><span class="chip">03 / SECURE BY DESIGN</span><span>03 — INFRASTRUCTURE</span></div>
+            <h1><span data-i18n="infra_title">Масштабуйтесь</span> <span class="accent" data-i18n="infra_accent">надійно.</span></h1>
+          </div>
+          <div class="head-action">
+            <span class="outline-price mono" data-i18n="infra_price">Від $12/міс.</span>
+            <button class="circle-btn" data-open="infrastructure">↗</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-copy">
+            <h2 data-i18n="infra_h2">Хостинг і сервери</h2>
+            <p data-i18n="infra_desc">Хмарні плани й виділені ресурси для швидкої роботи сайтів.</p>
+            <button class="card-link" data-open="infrastructure" data-i18n="catalog">Переглянути каталог ↗</button>
+          </div>
+          <div class="visual"><div class="servers"><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="card-foot mono"><span>Картка 03 / 03</span><span>Кінець колоди — поверніться або відкрийте каталог</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <button class="nav-btn" id="prev">← Назад</button>
+    <div class="dots">
+      <button class="dot active" data-goto="0"></button>
+      <button class="dot" data-goto="1"></button>
+      <button class="dot" data-goto="2"></button>
+    </div>
+    <button class="nav-btn next" id="next">Далі →</button>
+  </footer>
+
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true">
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <div><div class="mono" id="drawer-kicker" style="font-size:9px;color:var(--muted)"></div><h3 id="drawer-title"></h3></div>
+        <button class="drawer-close" id="drawer-close">✕</button>
+      </div>
+      <div class="drawer-items" id="drawer-items"></div>
+    </aside>
+  </div>
+
+  <script>
+    const catalogs = {
+      uk:{
+        web:{kicker:"01 — WEB",title:"Каталог WEB",items:[["Лендінг під ключ","від $250"],["Корпоративний сайт","від $650"],["Інтернет-магазин","від $1 100"],["Кастомний Web-портал","від $2 400"]]},
+        automation:{kicker:"02 — AUTOMATION",title:"Каталог AUTOMATION",items:[["Telegram-бот продажів","від $200"],["Бот бронювання","від $320"],["CRM та Webhook-мост","від $380"],["AI-підтримка","від $550"]]},
+        infrastructure:{kicker:"03 — INFRASTRUCTURE",title:"Тарифи INFRASTRUCTURE",items:[["Cloud Start","від $12 / міс."],["VPS Pro","від $29 / міс."],["Dedicated Cluster","від $95 / міс."]]}
+      },
+      en:{
+        web:{kicker:"01 — WEB",title:"WEB catalog",items:[["Landing page","from $250"],["Corporate website","from $650"],["E-commerce","from $1,100"],["Custom Web portal","from $2,400"]]},
+        automation:{kicker:"02 — AUTOMATION",title:"AUTOMATION catalog",items:[["Telegram sales bot","from $200"],["Booking bot","from $320"],["CRM and Webhook bridge","from $380"],["AI support","from $550"]]},
+        infrastructure:{kicker:"03 — INFRASTRUCTURE",title:"INFRASTRUCTURE plans",items:[["Cloud Start","from $12 / mo"],["VPS Pro","from $29 / mo"],["Dedicated Cluster","from $95 / mo"]]}
+      }
+    };
+    const copy = {
+      uk:{cta:"Зв'язатися",from:"Від $250",catalog:"Переглянути каталог ↗",web_title:"Знайдіть своє",web_accent:"рішення.",web_h2:"Сайти й інтернет-магазини",web_desc:"Від лендінгу до повноцінного магазину з оплатою та доставкою.",auto_title:"Автоматизуйте",auto_accent:"роботу.",auto_price:"Від $200",auto_h2:"Telegram-боти й автоматизація",auto_desc:"Продажі, бронювання, CRM та AI-підтримка без зайвої рутини.",infra_title:"Масштабуйтесь",infra_accent:"надійно.",infra_price:"Від $12/міс.",infra_h2:"Хостинг і сервери",infra_desc:"Хмарні плани й виділені ресурси для швидкої роботи сайтів."},
+      en:{cta:"Get in touch",from:"From $250",catalog:"View catalog ↗",web_title:"Find your",web_accent:"solution.",web_h2:"Websites & e-commerce",web_desc:"From a landing page to a complete store with payments and delivery.",auto_title:"Automate",auto_accent:"your work.",auto_price:"From $200",auto_h2:"Telegram bots & automation",auto_desc:"Sales, bookings, CRM and AI support without repetitive operations.",infra_title:"Scale",infra_accent:"reliably.",infra_price:"From $12/mo",infra_h2:"Hosting & servers",infra_desc:"Cloud plans and dedicated resources for fast, reliable websites."}
+    };
+    let lang="uk", current=0, target=0, dragging=false, startX=0, startProgress=0;
+    const cards=[...document.querySelectorAll(".card")];
+    const tabs=[...document.querySelectorAll(".tab")];
+    const dots=[...document.querySelectorAll(".dot")];
+    function clamp(n){return Math.max(0,Math.min(2,n))}
+    function setTarget(n){target=clamp(n)}
+    function render(){
+      current+=(target-current)*.14;
+      if(Math.abs(target-current)<.001)current=target;
+      cards.forEach((card,i)=>{
+        const d=current-i;
+        let x=0,y=0,scale=1,rot=0,opacity=1,z=10;
+        if(Math.abs(d)<.001){z=30}
+        else if(d>0&&d<=1){x=d*112;y=d*18;scale=1-d*.08;rot=-d*14;opacity=d<.72?1-d/.72*.85:0;z=20}
+        else if(d<0&&d>=-1){const t=-d;x=-t*108;y=t*12;scale=1-t*.05;rot=t*12;opacity=t<.65?1:Math.max(0,1-(t-.65)/.35);z=40}
+        else if(d>1){x=135;opacity=0;z=5}
+        else{x=-135;opacity=0;z=5}
+        card.style.zIndex=z;card.style.opacity=Math.max(0,Math.min(1,opacity));
+        card.style.transform=`translate3d(${x}vw,${y}px,0) scale(${scale}) rotateY(${rot}deg)`;
+        card.classList.toggle("active",Math.abs(d)<.35&&opacity>.65);
+      });
+      const active=Math.round(current);
+      tabs.forEach((el,i)=>el.classList.toggle("active",i===active));
+      dots.forEach((el,i)=>el.classList.toggle("active",i===active));
+      document.getElementById("prev").disabled=active===0;
+      document.getElementById("next").disabled=active===2;
+      requestAnimationFrame(render);
+    }
+    document.querySelectorAll("[data-goto]").forEach(el=>el.addEventListener("click",()=>setTarget(+el.dataset.goto)));
+    document.getElementById("prev").addEventListener("click",()=>setTarget(Math.round(target)-1));
+    document.getElementById("next").addEventListener("click",()=>setTarget(Math.round(target)+1));
+    document.getElementById("brand").addEventListener("click",e=>{e.preventDefault();setTarget(0)});
+    window.addEventListener("wheel",e=>{
+      if(document.getElementById("drawer").classList.contains("open"))return;
+      e.preventDefault();
+      const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+      if(Math.abs(d)>8)setTarget(Math.round(target)+(d>0?1:-1));
+    },{passive:false});
+    window.addEventListener("keydown",e=>{
+      if(document.getElementById("drawer").classList.contains("open")&&e.key==="Escape")closeDrawer();
+      if(e.key==="ArrowRight"||e.key==="ArrowDown")setTarget(Math.round(target)+1);
+      if(e.key==="ArrowLeft"||e.key==="ArrowUp")setTarget(Math.round(target)-1);
+    });
+    const deck=document.getElementById("deck");
+    deck.addEventListener("pointerdown",e=>{if(e.target.closest("button,a"))return;dragging=true;startX=e.clientX;startProgress=target});
+    window.addEventListener("pointermove",e=>{if(dragging)setTarget(startProgress+(e.clientX-startX)/Math.max(260,innerWidth*.42))});
+    window.addEventListener("pointerup",()=>{if(dragging){dragging=false;setTarget(Math.round(target))}});
+
+    function setLanguage(next){
+      lang=next;document.documentElement.lang=next;
+      document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(copy[next][key])el.textContent=copy[next][key]});
+      document.querySelectorAll("[data-lang]").forEach(el=>el.classList.toggle("active",el.dataset.lang===next));
+      document.getElementById("prev").textContent=next==="uk"?"← Назад":"← Previous";
+      document.getElementById("next").textContent=next==="uk"?"Далі →":"Next →";
+    }
+    document.querySelectorAll("[data-lang]").forEach(el=>el.addEventListener("click",()=>setLanguage(el.dataset.lang)));
+    const drawer=document.getElementById("drawer");
+    function openDrawer(key){
+      const data=catalogs[lang][key];
+      document.getElementById("drawer-kicker").textContent=data.kicker;
+      document.getElementById("drawer-title").textContent=data.title;
+      document.getElementById("drawer-items").innerHTML=data.items.map((item,i)=>`<div class="drawer-item"><span class="num mono">${String(i+1).padStart(2,"0")}</span><strong>${item[0]}</strong><span class="price mono">${item[1]}</span></div>`).join("");
+      drawer.classList.add("open");
+    }
+    function closeDrawer(){drawer.classList.remove("open")}
+    document.querySelectorAll("[data-open]").forEach(el=>el.addEventListener("click",()=>openDrawer(el.dataset.open)));
+    document.getElementById("drawer-close").addEventListener("click",closeDrawer);
+    drawer.addEventListener("click",e=>{if(e.target===drawer)closeDrawer()});
+    render();
+  </script>
+</body>
+</html>
